@@ -21,22 +21,22 @@ Incident Owner: Lead Support
 Technical Owner: Tim Aplikasi On-Call
 
   **A. Ringkasan Insiden** 
-  Pada 09:01 WIB, Portal Operasional mengalami kegagalan pada fungsi daftar pekerjaan melalui GET /api/work-items, dengan respons HTTP 503 (Service Unavailable).
+   Pada 09:01 WIB, Portal Operasional mengalami kegagalan pada fungsi daftar pekerjaan melalui GET /api/work-items, dengan respons HTTP 503 (Service Unavailable).
   ```
   09:01:08 GET /api/work-items status=503 request_id=sim-a02 duration_ms=3000
   09:01:08 ERROR request_id=sim-a02 code=DB_POOL_ACQUIRE_TIMEOUT message=No database connection acquired within 3000ms
   ...
   ```
 
-  Keluhan pertama diterima dari Koordinator Unit A pada 09:02 WIB, yang melaporkan bahwa 14 pengguna tertahan dalam memproses pekerjaan. Pada 09:04 WIB, terdapat laporan serupa dari 3 pengguna remote Unit B:
+   Keluhan pertama diterima dari Koordinator Unit A pada 09:02 WIB, yang melaporkan bahwa 14 pengguna tertahan dalam memproses pekerjaan. Pada 09:04 WIB, terdapat laporan serupa dari 3 pengguna remote Unit B:
 
-  Berdasarkan bukti yang tersedia, kedua laporan sementara dikelompokkan dalam satu incident karena fungsi bisnis yang sama gagal dari dua lokasi berbeda kantor dan remote.
+   Berdasarkan bukti yang tersedia, kedua laporan sementara dikelompokkan dalam satu incident karena fungsi bisnis yang sama gagal dari dua lokasi berbeda kantor dan remote.
   ```
   Lokasi kantor: GET /api/work-items status=503
   Lokasi remote: GET /api/work-items status=503
   ```
 
-  Dari bukti yang didapat, indikasi menunjukkan adanya exhaustion pada database connection pool. Namun, penyebab utama dari exhaustion tersebut belum dikonfirmasi.
+   Dari bukti yang didapat, indikasi menunjukkan adanya exhaustion pada database connection pool. Namun, penyebab utama dari exhaustion tersebut belum dikonfirmasi.
   ```
   app_db_pool_in_use=30
   app_db_pool_max=30
