@@ -21,7 +21,7 @@ Incident Owner: Lead Support
 Technical Owner: Tim Aplikasi On-Call
 
   **A. Ringkasan Insiden**
-  * Pada 09:01 WIB, Portal Operasional mengalami kegagalan pada fungsi daftar pekerjaan melalui GET /api/work-items, dengan respons HTTP 503 (Service Unavailable).
+  Pada 09:01 WIB, Portal Operasional mengalami kegagalan pada fungsi daftar pekerjaan melalui GET /api/work-items, dengan respons HTTP 503 (Service Unavailable).
   ```
   09:01:08 GET /api/work-items status=503 request_id=sim-a02 duration_ms=3000
   09:01:08 ERROR request_id=sim-a02 code=DB_POOL_ACQUIRE_TIMEOUT message=No database connection acquired within 3000ms
