@@ -20,7 +20,7 @@ Status: Investigating (Escalated)
 Incident Owner: Lead Support
 Technical Owner: Tim Aplikasi On-Call
 
-  **A. Ringkasan Insiden** 
+  ### A. Ringkasan Insiden
    Pada 09:01 WIB, Portal Operasional mengalami kegagalan pada fungsi daftar pekerjaan melalui GET /api/work-items, dengan respons HTTP 503 (Service Unavailable).
   ```
   09:01:08 GET /api/work-items status=503 request_id=sim-a02 duration_ms=3000
@@ -43,7 +43,7 @@ Technical Owner: Tim Aplikasi On-Call
   app_db_pool_waiters=12
   ```
 
-  **B. Dampak**
+  ### B. Dampak
   * **Reported**
     - Unit A melaporkan 14 pengguna mengalami error saat proses pekerjaan.
     - Unit B melaporkan 3 pengguna remote mengalami gejala yang sama.
@@ -56,7 +56,7 @@ Technical Owner: Tim Aplikasi On-Call
     - Database connection pool berada pada kapasitas maksimum dengan 30 koneksi terpakai dari maksimum 30 dan 12 request menunggu.
     - GET /healthz tetap menghasilkan 200, tetapi hal tersebut tidak membuktikan database atau fungsi bisnis telah pulih.
     
-  **C. Bukti**
+  ### C. Bukti
 | Kode | Waktu | Bukti | Deskripsi |
 | :--- | :--- | :--- | :--- |
 | A01 | 08:58 WIB | Release aplikasi v2.4 selesai | Bukti ini menunjukkan adanya perubahan sebelum gangguan, tetapi belum dibuktikan bahwa v2.4 penyebabnya. |
@@ -66,16 +66,16 @@ Technical Owner: Tim Aplikasi On-Call
 | A05 | 09:05 WIB | GET /api/work-items menghasilkan status 503 dari kantor dan remote | Menunjukkan kegagalan dapat direproduksi dari dua lokasi berbeda. |
 | A06 | 09:05 WIB | app_db_pool_in_use=30, app_db_pool_max=30, dan app_db_pool_waiters=12 | Menunjukkan connection pool sedang mencapai kapasitas maksimum. |
   
-  **D. Assessment**
+  ### D. Assessment
   * **Main Hypothesis:**
     Aplikasi mengalami database connection pool exhaustion sehingga request GET /api/work-items tidak dapat memperoleh koneksi database dalam batas timeout 3000 ms dan menghasilkan HTTP 503.
   * **Alternative Hypothesis:**
     Release v2.4 mungkin memiliki perubahan yang menyebabkan peningkatan penggunaan koneksi database. Hipotesis ini belum dapat dikonfirmasi karena detail perubahan, konfigurasi sebelum/sesudah release, dan data database belum tersedia. Penyebab dasar dari connection pool exhaustion masih perlu diverifikasi, termasuk kemungkinan lainnya seperti database lambat, atau masalah pada koneksi.
 
-  **E. Escalation Request**
+  ### E. Escalation Request
   Eskalasi kepada Lead Support dan Tim Aplikasi On-Call. Meminta konfirmasi kesehatan database, connection pool exhaustion, dan dampak dari rilis v2.4. Lanjutkan pengecekan /api/work-items checks dan verifikasi dampak. Tidak melakukan perubahan apapun pada aplikasi/server tanpa izin.
 
-  **F. Recovery Criteria**
+  ### F. Recovery Criteria
   Dianggap sudah recover jika /api/work-items sudah berhasil connect, tidak ada error HTTP 503 atau timeout terulangi, dan client mengonfirmasi bahwa fungsi bisnis bisa digunakan lagi.
 
   ## 3.) Draft Update Client:
