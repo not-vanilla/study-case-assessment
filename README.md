@@ -13,7 +13,7 @@
 | Aksi Berikutnya | Segera escalate kepada Lead Support dan Tim Aplikasi yang sedang on-call. Mulai meminta Tim Aplikasi untuk memeriksa kesehatan database (DB), penggunaan koneksi, locks atau query yang lambat, kebocoran koneksi, serta perubahan pada versi 2.4. Terus pantau lalu kumpulkan jumlah pengguna terdampak, dan jangan lakukan perubahan apapun pada server atau aplikasi tanpa izin. | Tautkan APP-02 ke insiden induk, dan lakukan deduplikasi laporan 3 orang kepada APP-01. Lanjutkan investigasi sesuai dengan APP-01 dan konfirmasi jika ada lokasi lain yang terdampak. |
 | Waktu Follow-up | Escalate langsung, maksimum 5 menit. Jika melewati batas, follow-up melalui lead ke jalur eskalasi cadangan. Update status kepada client paling lambat 15 menit. | Escalate langsung, maksimum 5 menit. Jika melewati batas, follow-up melalui lead ke jalur eskalasi cadangan. Update status kepada client paling lambat 15 menit. |
 
-## 2.) Incident Report & Draft Eskalasi:**
+## 2.) Incident Report & Draft Eskalasi:
 Incident: Portal Operasional /api/work-items Unavailable
 Prioritas Sementara: P1
 Status: Investigating (Escalated)
@@ -79,6 +79,4 @@ Technical Owner: Tim Aplikasi On-Call
   Dianggap sudah recover jika /api/work-items sudah berhasil connect, tidak ada error HTTP 503 atau timeout terulangi, dan client mengonfirmasi bahwa fungsi bisnis bisa digunakan lagi.
 
   ## 3.) Draft Update Client:
-  ```
   Halo, tim support disini. Kami menyadari bahwa Portal Operasional saat ini mengalami gangguan sehingga daftar pekerjaan tidak dapat dibuka. Setelah dilakukan pemeriksaan, gangguan ini diduga berkaitan kepada koneksi aplikasi dengan database, namun penyebab pastinya masih sedang diperiksa oleh tim aplikasi. Kami akan lanjut melakukan pemeriksaan dengan tim terkait. Sebelum kita melakukan langkah yang berpotensi mengganggu pekerjaan, kami akan meminta izin terlebih dahulu untuk mohon menyimpan pekerjaan yang belum tersimpan untuk mencegah kehilangan data. Kami akan terus memberikan informasi lanjutan setelah pemeriksaan selanjutnya.
-  ```
