@@ -51,7 +51,7 @@ Technical Owner: Tim Aplikasi On-Call
     - Jumlah pengguna unik belum bisa dipastikan karena daftar pengguna belum tersedia untuk deduplikasi.
   * **Verified**
     - Fungsi utama GET /api/work-items terbukti gagal dengan HTTP 503.
-    - Kegagalan dapat direproduksi dari dua lokasi berbeda, yaitu kantor dan remote.
+    - Kegagalan dapat dihasilkan ulang dari dua lokasi berbeda, yaitu kantor dan remote.
     - Application log menunjukkan DB_POOL_ACQUIRE_TIMEOUT.
     - Database connection pool berada pada kapasitas maksimum dengan 30 koneksi terpakai dari maksimum 30 dan 12 request menunggu.
     - GET /healthz tetap menghasilkan 200, tetapi hal tersebut tidak membuktikan database atau fungsi bisnis telah pulih.
@@ -59,12 +59,12 @@ Technical Owner: Tim Aplikasi On-Call
   **C. Bukti**
 | Kode | Waktu | Bukti | Deskripsi |
 | :--- | :--- | :--- | :--- |
-| A01 | 08:58 WIB | Release aplikasi v2.4 selesai. | Bukti ini menunjukkan adanya perubahan sebelum gangguan, tetapi belum dibuktikan bahwa v2.4 penyebabnya. |
-| A02 | 08:59 WIB | GET /api/work-items menghasilkan status 200. | Ini menunjukkan fungsi masih berhasil saat release. |
-| A03 | 09:01 WIB | GET /api/work-items menghasilkan status 503 dan application log mencatat DB_POOL_ACQUIRE_TIMEOUT, dengan koneksi database timeout 3000 ms. | Menunjukkan request tidak memperoleh koneksi database dalam batas waktu 3000 ms. |
-| A04 | 09:03 WIB | GET /healthz menghasilkan status 200. | Bukti ini hanya menunjukkan proses aplikasi masih hidup. |
-| A05 | 09:05 WIB | GET /api/work-items menghasilkan status 503 dari kantor dan remote. | Menunjukkan kegagalan dapat direproduksi dari dua lokasi berbeda. |
-| A06 | 09:05 WIB | app_db_pool_in_use=30, app_db_pool_max=30, dan app_db_pool_waiters=12. | Menunjukkan connection pool sedang mencapai kapasitas maksimum. |
+| A01 | 08:58 WIB | Release aplikasi v2.4 selesai | Bukti ini menunjukkan adanya perubahan sebelum gangguan, tetapi belum dibuktikan bahwa v2.4 penyebabnya. |
+| A02 | 08:59 WIB | GET /api/work-items menghasilkan status 200 | Ini menunjukkan fungsi masih berhasil saat release. |
+| A03 | 09:01 WIB | GET /api/work-items menghasilkan status 503 dan application log mencatat DB_POOL_ACQUIRE_TIMEOUT, dengan koneksi database timeout 3000 ms | Menunjukkan request tidak memperoleh koneksi database dalam batas waktu 3000 ms |
+| A04 | 09:03 WIB | GET /healthz menghasilkan status 200 | Bukti ini hanya menunjukkan proses aplikasi masih hidup. |
+| A05 | 09:05 WIB | GET /api/work-items menghasilkan status 503 dari kantor dan remote | Menunjukkan kegagalan dapat direproduksi dari dua lokasi berbeda. |
+| A06 | 09:05 WIB | app_db_pool_in_use=30, app_db_pool_max=30, dan app_db_pool_waiters=12 | Menunjukkan connection pool sedang mencapai kapasitas maksimum. |
   
   **D. Assessment**
   * **Main Hypothesis:**
