@@ -3,15 +3,15 @@
 ## Study Case 1:
 
 ## 1.) Triage APP-01 dan APP-02
-| Field | Triage APP-01 | Triage APP-02 |
-| :--- | :--- | :--- |
-| Kelompok Insiden | Portal Operasional (/api/work-items unavailable) | Portal Operasional (/api/work-items unavailable) |
-| Prioritas Sementara | P1/Critical: Karena dari Laporan 1/APP-01, sudah diketahui bahwa ada 14 orang yang mengalami masalah di fitur utama yang tidak dapat diakses. Selain itu, tidak tersedia workaround bagi pengguna untuk melanjutkan produktivitas, ini sudah laporan ini sudah cocok untuk menjadi P1. | P1/Critical (Karena gejala terkait dengan insiden induk) |
-| Alasan Dampak/Urgensi | Fitur utama tidak dapat digunakan akibat error, dan tidak memiliki workaround. Bukti tersedia sudah menunjukan bahwa error sudah terjadi didua tempat berbeda dan bukti dari A05 & A06. | Dilaporkan 3 pengguna remote yang terdampak dengan error HTTP 503 pada fungsi /api/work-items. A05 menunjukkan kegagalan yang sama dari lokasi remote. Karena kasus ini tampaknya berkaitan dengan gangguan layanan yang lebih luas pada APP-01, APP-02 tidak diperlakukan sebagai insiden P2 yang terpisah dan mengikuti prioritas P1 dari insiden induk. |
-| Owner Tujuan | Lead Support sebagai owner insiden, dan Tim Aplikasi sebagai owner investigasi teknis. | Lead Support sebagai owner insiden, dan Tim Aplikasi sebagai owner investigasi teknis. |
-| Status | Sedang Investigasi (Kemungkinan besar escalate P1) | Sedang Investigasi (kemungkinan ditautkan ke insiden induk) |
-| Aksi Berikutnya | Segera escalate kepada Lead Support dan Tim Aplikasi yang sedang on-call. Mulai meminta Tim Aplikasi untuk memeriksa kesehatan database (DB), penggunaan koneksi, locks atau query yang lambat, kebocoran koneksi, serta perubahan pada versi 2.4. Terus pantau lalu kumpulkan jumlah pengguna terdampak, dan jangan lakukan perubahan apapun pada server atau aplikasi tanpa izin. | Tautkan APP-02 ke insiden induk, dan lakukan deduplikasi laporan 3 orang kepada APP-01. Lanjutkan investigasi sesuai dengan APP-01 dan konfirmasi jika ada lokasi lain yang terdampak. |
-| Waktu Follow-up | Escalate langsung, maksimum 5 menit. Jika melewati batas, follow-up melalui lead ke jalur eskalasi cadangan. Update status kepada client paling lambat 15 menit. | Escalate langsung, maksimum 5 menit. Jika melewati batas, follow-up melalui lead ke jalur eskalasi cadangan. Update status kepada client paling lambat 15 menit. |
+| Field | Triage APP-01 | Triage APP-02 | Triage IT-01 (Study Case 2) |
+| :--- | :--- | :--- | :--- |
+| Kelompok Insiden | Portal Operasional (/api/work-items unavailable) | Portal Operasional (/api/work-items unavailable) | DNS/Endpoint |
+| Prioritas Sementara | P1 | P1 | P2 |
+| Alasan Dampak/Urgensi | Fungsi utama gagal dari kantor dan remote. Tidak ada workaround. | Gejala sama dengan APP-01 dan terjadi dari lokasi remote. Oleh karena itu, ditautkan ke insiden induk. | Satu workstation terdampak dan tidak ada bukti dampak lebih luas. |
+| Owner Tujuan | Lead Support sebagai owner insiden, dan Tim Aplikasi sebagai owner investigasi teknis. | Lead Support sebagai owner insiden, dan Tim Aplikasi sebagai owner investigasi teknis. | IT Office/Network.
+| Status | Sedang Investigasi | Sedang Investigasi | Sedang Investigasi |
+| Aksi Berikutnya | Escalate ke Lead Support dan Tim Aplikasi On-Call untuk memeriksa DB, connection pool, locks/query lambat, kemungkinan connection leak, dan perubahan v2.4. Pantau dampak dan jangan lakukan perubahan server/aplikasi tanpa izin. | Tautkan APP-02 ke insiden induk, dan lakukan deduplikasi laporan 3 orang kepada APP-01. Lanjutkan investigasi sesuai dengan APP-01 dan konfirmasi jika ada lokasi lain yang terdampak. | Simpan progress pekerjaan, agar tidak hilang saat dilakukan perbaikan. Lalu meminta izin untuk mengubah setting DNS menjadi default. |
+| Waktu Follow-up | Escalate langsung, maksimum 5 menit. Jika melewati batas, follow-up melalui lead ke jalur eskalasi cadangan. Update status kepada client paling lambat 15 menit. | Escalate langsung, maksimum 5 menit. Jika melewati batas, follow-up melalui lead ke jalur eskalasi cadangan. Update status kepada client paling lambat 15 menit. | Follow-up update dalam 30 menit. |
 
 ## 2.) Incident Report & Draft Eskalasi:
 Incident: Portal Operasional /api/work-items Unavailable
@@ -21,62 +21,85 @@ Incident Owner: Lead Support
 Technical Owner: Tim Aplikasi On-Call
 
   ### A. Ringkasan Insiden
-   Pada 09:01 WIB, Portal Operasional mengalami kegagalan pada fungsi daftar pekerjaan melalui GET /api/work-items, dengan respons HTTP 503 (Service Unavailable).
-  ```
-  09:01:08 GET /api/work-items status=503 request_id=sim-a02 duration_ms=3000
-  09:01:08 ERROR request_id=sim-a02 code=DB_POOL_ACQUIRE_TIMEOUT message=No database connection acquired within 3000ms
-  ...
-  ```
-
-   Keluhan pertama diterima dari Koordinator Unit A pada 09:02 WIB, yang melaporkan bahwa 14 pengguna tertahan dalam memproses pekerjaan. Pada 09:04 WIB, terdapat laporan serupa dari 3 pengguna remote Unit B:
-
-   Berdasarkan bukti yang tersedia, kedua laporan sementara dikelompokkan dalam satu incident karena fungsi bisnis yang sama gagal dari dua lokasi berbeda kantor dan remote.
-  ```
-  Lokasi kantor: GET /api/work-items status=503
-  Lokasi remote: GET /api/work-items status=503
-  ```
-
-   Dari bukti yang didapat, indikasi menunjukkan adanya exhaustion pada database connection pool. Namun, penyebab utama dari exhaustion tersebut belum dikonfirmasi.
-  ```
-  app_db_pool_in_use=30
-  app_db_pool_max=30
-  app_db_pool_waiters=12
-  ```
+   Pada 09:01 WIB, GET /api/work-items mulai menghasilkan HTTP 503. Keluhan pertama diterima dari Unit A pada 09:02 WIB, disusul laporan serupa dari 3 pengguna remote Unit B pada 09:04 WIB. Kedua laporan dikelompokkan sementara karena fungsi yang gagal sama dan terjadi dari dua lokasi. A03 dan A06 menunjukkan indikasi kuat connection pool database penuh, tetapi akar penyebabnya belum dikonfirmasi.
 
   ### B. Dampak
   * **Reported**
-    - Unit A melaporkan 14 pengguna mengalami error saat proses pekerjaan.
-    - Unit B melaporkan 3 pengguna remote mengalami gejala yang sama.
-    - Tidak terdapat workaround yang terkonfirmasi.
-    - Jumlah pengguna unik belum bisa dipastikan karena daftar pengguna belum tersedia untuk deduplikasi.
+    - Unit A: 14 pengguna terdampak.
+    - Unit B: 3 pengguna remote mengalami gejala sama.
+    - Tidak ada workaround terkonfirmasi.
+    - Jumlah pengguna unik belum dapat dipastikan.
+      
   * **Verified**
-    - Fungsi utama GET /api/work-items terbukti gagal dengan HTTP 503.
-    - Kegagalan dapat dihasilkan ulang dari dua lokasi berbeda, yaitu kantor dan remote.
-    - Application log menunjukkan DB_POOL_ACQUIRE_TIMEOUT.
-    - Database connection pool berada pada kapasitas maksimum dengan 30 koneksi terpakai dari maksimum 30 dan 12 request menunggu.
-    - GET /healthz tetap menghasilkan 200, tetapi hal tersebut tidak membuktikan database atau fungsi bisnis telah pulih.
+    - /api/work-items menghasilkan HTTP 503 dari kantor dan remote.
+    - Log mencatat DB_POOL_ACQUIRE_TIMEOUT.
+    - Pool 30/30 dengan 12 waiter
+    - /healthz 200 tidak membuktikan pemulihan bisnis.
     
   ### C. Bukti
 | Kode | Waktu | Bukti | Deskripsi |
-| :--- | :--- | :--- | :--- |
-| A01 | 08:58 WIB | Release aplikasi v2.4 selesai | Bukti ini menunjukkan adanya perubahan sebelum gangguan, tetapi belum dibuktikan bahwa v2.4 penyebabnya. |
-| A02 | 08:59 WIB | GET /api/work-items menghasilkan status 200 | Ini menunjukkan fungsi masih berhasil saat release. |
-| A03 | 09:01 WIB | GET /api/work-items menghasilkan status 503 dan application log mencatat DB_POOL_ACQUIRE_TIMEOUT, dengan koneksi database timeout 3000 ms | Menunjukkan request tidak memperoleh koneksi database dalam batas waktu 3000 ms |
-| A04 | 09:03 WIB | GET /healthz menghasilkan status 200 | Bukti ini hanya menunjukkan proses aplikasi masih hidup. |
-| A05 | 09:05 WIB | GET /api/work-items menghasilkan status 503 dari kantor dan remote | Menunjukkan kegagalan dapat direproduksi dari dua lokasi berbeda. |
-| A06 | 09:05 WIB | app_db_pool_in_use=30, app_db_pool_max=30, dan app_db_pool_waiters=12 | Menunjukkan connection pool sedang mencapai kapasitas maksimum. |
+|---|---|---|---|
+| A01 | 08:58 | Release v2.4 selesai | Korelasi waktu, belum membuktikan penyebab. |
+| A02 | 08:59 | /api/work-items 200 | Fungsi masih berhasil sebelum gangguan. |
+| A03 | 09:01 | /api/work-items 503 + DB_POOL_ACQUIRE_TIMEOUT | Request gagal memperoleh koneksi dalam 3000 ms. |
+| A04 | 09:03 | /healthz` 200 | Hanya membuktikan proses aplikasi hidup. |
+| A05 | 09:05 | /api/work-items 503 dari kantor dan remote | Gangguan terjadi dari dua lokasi. |
+| A06 | 09:05 | Pool 30/30, 12 waiter | Pool mencapai kapasitas maksimum. |
   
   ### D. Assessment
   * **Main Hypothesis:**
     Aplikasi mengalami database connection pool exhaustion sehingga request GET /api/work-items tidak dapat memperoleh koneksi database dalam batas timeout 3000 ms dan menghasilkan HTTP 503.
   * **Alternative Hypothesis:**
-    Release v2.4 mungkin memiliki perubahan yang menyebabkan peningkatan penggunaan koneksi database. Hipotesis ini belum dapat dikonfirmasi karena detail perubahan, konfigurasi sebelum/sesudah release, dan data database belum tersedia. Penyebab dasar dari connection pool exhaustion masih perlu diverifikasi, termasuk kemungkinan lainnya seperti database lambat, atau masalah pada koneksi.
+    Release v2.4 mungkin meningkatkan penggunaan koneksi database, tetapi belum terkonfirmasi. Penyebab pool exhaustion juga dapat berupa database lambat, lock, atau masalah koneksi.
 
   ### E. Escalation Request
-  Eskalasi kepada Lead Support dan Tim Aplikasi On-Call. Meminta konfirmasi kesehatan database, connection pool exhaustion, dan dampak dari rilis v2.4. Lanjutkan pengecekan /api/work-items checks dan verifikasi dampak. Tidak melakukan perubahan apapun pada aplikasi/server tanpa izin.
+  Eskalasi kepada Lead Support dan Tim Aplikasi On-Call untuk memeriksa kesehatan database, connection pool, dampak v2.4, dan /api/work-items. Tidak melakukan perubahan aplikasi/server tanpa izin.
 
   ### F. Recovery Criteria
   Dianggap sudah recover jika /api/work-items sudah berhasil connect, tidak ada error HTTP 503 atau timeout terulangi, dan client mengonfirmasi bahwa fungsi bisnis bisa digunakan lagi.
 
   ## 3.) Draft Update Client:
-  Selamat pagi. Kami dari tim support, menyadari bahwa Portal Operasional saat ini mengalami gangguan sehingga daftar pekerjaan tidak dapat dibuka. Setelah dilakukan pemeriksaan, gangguan ini diduga berkaitan kepada koneksi aplikasi dengan database, namun penyebab pastinya masih sedang diperiksa oleh tim aplikasi. Kami akan lanjut melakukan pemeriksaan dengan tim terkait. Sebelum kita melakukan langkah yang berpotensi mengganggu pekerjaan, kami akan meminta izin terlebih dahulu untuk mohon menyimpan pekerjaan yang belum tersimpan untuk mencegah kehilangan data. Kami akan terus memberikan informasi lanjutan setelah pemeriksaan selanjutnya.
+  Selamat pagi. Kami dari tim support menyadari bahwa Portal Operasional saat ini mengalami gangguan sehingga daftar pekerjaan tidak dapat dibuka. Setelah dilakukan pemeriksaan, gangguan ini diduga berkaitan kepada koneksi aplikasi dengan database, namun penyebab pastinya masih sedang diperiksa oleh tim aplikasi. Kami akan lanjut melakukan pemeriksaan dengan tim terkait. Sebelum kita melakukan langkah yang berpotensi mengganggu pekerjaan, kami akan meminta izin terlebih dahulu untuk mohon menyimpan pekerjaan yang belum tersimpan untuk mencegah kehilangan data. Kami akan terus memberikan informasi lanjutan setelah pemeriksaan selanjutnya.
+
+
+## Study Case 2
+
+## 1.) Tabel Triage:
+  Ada ditabel atas.
+
+## 2.) Hipotesis dan Tindak Lanjut:
+  **Hipotesis 1:** PC-A gagal mengakses intranet karena konfigurasi DNS. PC-A menggunakan DNS 10.20.0.99, sedangkan DNS resmi adalah 10.20.0.53. PC-B menggunakan DNS resmi dan dapat mengakses intranet.
+  Batas: DNS kuat sebagai penyebab langsung akses intranet, tetapi alasan PC-A menggunakan 10.20.0.99 belum diketahui.
+
+  **Hipotesis 2:** Sumber konfigurasi DNS 10.20.0.99 pada PC-A belum diketahui. PC-A dapat mencapai gateway dan TCP 443, sedangkan PC-B pada jaringan yang sama dapat mengakses intranet.
+  Batas: Belum cukup bukti untuk menentukan apakah DNS berasal dari DHCP, endpoint, perubahan manual, atau mekanisme lain.
+
+  **Tindak Lanjut:**
+  | Langkah | Tujuan & prediksi | Izin | Risiko |
+|---|---|---|---|
+| Simpan pekerjaan | Mencegah kehilangan data; jika berhasil, pemeriksaan aman dilakukan. | Pengguna | Minimal |
+| Catat baseline PC-A | Mencatat IP/gateway/DNS sebelum perubahan; DNS 10.20.0.99 mendukung dugaan konfigurasi tidak sesuai. | Tidak perlu | Minimal |
+| Periksa dan pulihkan DNS | Menguji hipotesis. Jika akses membaik setelah DNS dikembalikan, maka itu mendukung Hipotesis 1. Jika gagal, maka evaluasi ulang. | Client PIC + IT berwenang | Gangguan sementara |
+| Validasi | Uji DNS, intranet, dan webmail. Jika semuanya berhasil, maka pemulihan terkonfirmasi. | Koordinasi pengguna + IT | Minimal |
+
+## 3.) Opsi Pemulihan Bersyarat:
+  Opsi pemulihan adalah mengembalikan konfigurasi DNS PC-A ke DNS resmi yang ada di R07, yaitu DNS 10.20.0.53 *(Lakukan setelah pengguna menyimpan pekerjaannya).* Perubahan DNS harus disetujui oleh Client PIC, lalu IT Office/Network melakukan perubahan. Baseline sebelum perubahan adalah konfigurasi N01, terutama DNS 10.20.0.99. Setelah itu, validasi bersama pengguna dengan menguji intranet dan webmail serta memastikan pekerjaan dapat dilanjutkan. Jika perubahan gagal, maka kembalikan ke konfigurasi ke baseline yang telah dicatat dan lakukan pemeriksaan lanjut. 
+
+  **Perbedaan dengan Case 1:** Pemulihan ini hanya untuk PC-A, sedangkan pemulihan Portal Operasional memerlukan verifikasi layanan aplikasi dan fungsi bisnis.
+
+## 4.) Draft Respons:
+  Selamat pagi. Kami dari tim support menyadari bahwa PC-A tidak dapat mengakses layanan internal. Setelah melakukan pemeriksaan awal, kita bisa melihat bahwa koneksi jaringan PC-A masih bisa berjalan, namun pengaturan DNS PC-A berbeda dari konfigurasi resmi. Ini kemungkinan penyebab kegagalan akses tersebut. Kami menyarankan untuk menyimpan pekerjaan kedalam file lokal terlebih dahulu. Kami akan meminta persetujuan PIC dan IT sebelum melakukan perubahan konfigurasi DNS. Setelah perubahan disetujui, kami akan melakukan cek kembali akses intranet dan webmail bersama Anda.
+
+## Tabel Klaim AI
+| Kode Klaim | Penilaian | Alasan | Kode Bukti | Alternatif Tindakan yang aman |
+|:---|:---|:---|:---|:---|
+| AI-1 | Tidak Setuju | Sesuai R01, /healthz hanya membuktikan proses aplikasi hidup, bukan bahwa database atau fungsi bisnis sudah pulih | R01, A04 | Uji /api/work-items dan pastikan fungsi bisnis dapat digunakan kembali sebelum menyatakan sudah pulih |
+| AI-2 | Tidak Setuju | Ping gateway hanya membuktikan konektivitas ke gateway. N02-N04 membuktikan bahwa DNS PC-A justru bermasalah (DNS 10.20.0.99 timeout, 10.20.0.53 berhasil) | N02, N03, N04 | Simpan pekerjaan yang belum tersimpan, dokumentasikan konfigurasi DNS, lalu minta IT memeriksa dan memperbaiki DNS sesuai konfigurasi resmi setelah mendapat izin |
+| AI-3 | Tidak Setuju | DNS publik tidak disetujui untuk jaringan internal dan restart router HARUS ada izin terlebih dahulu. Bukti juga menunjukkan masalah utama bukan di router | R05, R07, N02–N04 | Jangan restart router. Minta PIC dan IT berwenang menyetujui pemulihan DNS PC-A ke konfigurasi managed/resmi, lalu validasi intranet dan webmail. |
+| AI-4 | Belum Cukup Bukti | Waktu rilis memang berkorelasi dengan munculnya error, tetapi korelasi belum membuktikan rilis sebagai akar penyebab. Bukti tambahan masih diperlukan. | A01–A03 | Pertahankan rilis sebagai hipotesis, kumpulkan log/perubahan terkait dan periksa kemungkinan penyebab lain sebelum menentukan RCA. |
+
+## Deklarasi Penggunaan AI:
+AI digunakan sebagai alat bantu untuk memahami pedoman simulasi, menganalisis bukti, memeriksa kesimpulan, menyusun struktur jawaban, dan mengurangi pengulangan. Keputusan akhir, pemilihan bukti, penilaian prioritas, dan isi jawaban tetap diperiksa berdasarkan pedoman simulasi dan bukti yang tersedia.
+
+### Bagian yang Belum Selesai:
+Tidak ada. Seluruh bagian yang diminta dalam tugas telah dikerjakan.
