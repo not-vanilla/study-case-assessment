@@ -42,7 +42,7 @@ Technical Owner: Tim Aplikasi On-Call
 | A01 | 08:58 | Release v2.4 selesai | Korelasi waktu, belum membuktikan penyebab. |
 | A02 | 08:59 | /api/work-items 200 | Fungsi masih berhasil sebelum gangguan. |
 | A03 | 09:01 | /api/work-items 503 + DB_POOL_ACQUIRE_TIMEOUT | Request gagal memperoleh koneksi dalam 3000 ms. |
-| A04 | 09:03 | /healthz` 200 | Hanya membuktikan proses aplikasi hidup. |
+| A04 | 09:03 | /healthz 200 | Hanya membuktikan proses aplikasi hidup. |
 | A05 | 09:05 | /api/work-items 503 dari kantor dan remote | Gangguan terjadi dari dua lokasi. |
 | A06 | 09:05 | Pool 30/30, 12 waiter | Pool mencapai kapasitas maksimum. |
   
@@ -99,7 +99,7 @@ Technical Owner: Tim Aplikasi On-Call
 | AI-4 | Belum Cukup Bukti | Waktu rilis memang berkorelasi dengan munculnya error, tetapi korelasi belum membuktikan rilis sebagai akar penyebab. Bukti tambahan masih diperlukan. | A01–A03 | Pertahankan rilis sebagai hipotesis, kumpulkan log/perubahan terkait dan periksa kemungkinan penyebab lain sebelum menentukan RCA. |
 
 ## Deklarasi Penggunaan AI:
-AI digunakan sebagai alat bantu untuk memahami pedoman simulasi, menganalisis bukti, memeriksa kesimpulan, menyusun struktur jawaban, dan mengurangi pengulangan. Keputusan akhir, pemilihan bukti, penilaian prioritas, dan isi jawaban tetap diperiksa berdasarkan pedoman simulasi dan bukti yang tersedia.
+AI digunakan sebagai alat bantu untuk memahami pedoman simulasi, menganalisis bukti, memeriksa kesimpulan, menyusun struktur jawaban, dan meringkas penulisan. Keputusan akhir, pemilihan bukti, penilaian prioritas, dan isi jawaban tetap diperiksa berdasarkan pedoman simulasi dan bukti yang tersedia.
 
 ### Bagian yang Belum Selesai:
 Tidak ada. Seluruh bagian yang diminta dalam tugas telah dikerjakan.
