@@ -128,3 +128,186 @@ Poin utama yang diperoleh:
 * **Bukti Verifikasi:** R01 menyatakan `/healthz` hanya liveness proses.
 * **Keputusan:** **Diterima**
 * **Alasan:** Pemulihan perlu dibuktikan melalui fungsi bisnis `/api/work-items` dan konfirmasi penggunaan bisnis.
+
+# Study Case 2
+
+## Sesi 1: Analisis IT-01 dan Bukti N01–N05
+
+* **Nama Alat AI:** ChatGPT
+* **Bagian yang Dibantu:** Menganalisis penyebab gangguan PC-A, membedakan masalah DNS dari konektivitas jaringan, serta menentukan tindakan yang aman dan berwenang.
+
+### 1. Prompt yang Digunakan
+```text
+Now for Study Case 2:
+
+[IT-01 dan bukti N01–N05 sebagaimana diberikan dalam prompt]
+
+Things I noticed:
+- PC-A intranet is not working, but PC-B works just fine, this could mean the problem only happens locally in that one device, but there's not enough evidence to say so. At least until the other evidences.
+- Evidence 2 (N02) shows that the local connection is working and sending packets perfectly fine, however the user reported that they're unable to access intranet. Seeing Evidence 1 (N01) shows that it might be related to the DNS, though that still remains unconfirmed.
+- The nslookup intranet.example.test on Evidence 3 (N03) clearly shows that the problem is most definitely due to the DNS.
+- Evidence 4 (N04) only further proves that the problem was indeed due to the DNS. Both devices has the same gateway with DNS being the only different one. I highly suspect that PC-A is using a wrong DNS, which caused this to happen.
+- Evidence 5 (N05) shows that the client has never tinkered with DNS or any malware causing this, which means the cause of the DNS suddenly changing remains unconfirmed. Regardless the user must save their work into a local copy first, so they won't lose their work progress.
+
+This is my observation so far, are there any gaps and major mistakes that you can help pointing out?
+```
+
+### 2. Respons AI yang Relevan
+AI mengidentifikasi bahwa masalah utama PC-A sangat kuat mengarah pada DNS, tetapi sumber konfigurasi DNS yang salah belum diketahui.
+
+Poin utama yang diperoleh:
+1. N02 membuktikan PC-A dapat mencapai gateway dan membuat koneksi TCP 443 ke `192.0.2.40`; ini tidak membuktikan DNS atau aplikasi web berfungsi.
+2. N03 menunjukkan DNS default PC-A (`10.20.0.99`) mengalami timeout, sedangkan DNS resmi (`10.20.0.53`) berhasil me-resolve `intranet.example.test`.
+3. N04 memperkuat diagnosis karena PC-B pada jaringan yang sama menggunakan DNS resmi dan dapat mengakses intranet.
+4. N01 menunjukkan anomali konfigurasi DNS PC-A, tetapi belum membuktikan bagaimana `10.20.0.99` ditetapkan.
+5. Gangguan router bukan hipotesis utama karena gateway dan koneksi TCP PC-A berhasil serta PC-B pada jaringan yang sama berfungsi.
+6. N05 menunjukkan pekerjaan Word belum tersimpan, sehingga menyimpan pekerjaan harus menjadi tindakan awal sebelum perubahan yang berpotensi mengganggu.
+7. Restart router atau perubahan DNS tidak boleh dilakukan tanpa persetujuan dan kewenangan sesuai R05.
+8. DNS sangat kuat sebagai penyebab langsung kegagalan akses intranet, tetapi akses webmail tetap perlu divalidasi setelah perbaikan.
+
+### 3. Verifikasi Klaim Penting
+* **Klaim yang Diverifikasi:** Masalah DNS merupakan penyebab langsung yang kuat untuk kegagalan akses intranet PC-A.
+* **Bukti Verifikasi:** N01, N03, N04, dan R07.
+* **Keputusan:** **Diterima dengan batasan**
+* **Alasan:** PC-A menggunakan DNS yang berbeda dari konfigurasi resmi dan DNS tersebut gagal melakukan resolusi, sementara DNS resmi berhasil dan PC-B dapat mengakses intranet. Namun, sumber konfigurasi `10.20.0.99` belum diketahui.
+
+* **Klaim yang Diverifikasi:** Restart router merupakan langkah pemulihan yang tepat.
+* **Bukti Verifikasi:** N02–N04 dan R05.
+* **Keputusan:** **Ditolak**
+* **Alasan:** Bukti lebih mengarah ke konfigurasi DNS PC-A, sedangkan restart router merupakan tindakan yang berpotensi mengganggu dan membutuhkan otorisasi.
+
+
+## Sesi 2: Penentuan Tindakan Pemulihan Case 2
+
+* **Nama Alat AI:** ChatGPT
+* **Bagian yang Dibantu:** Menyusun langkah pemeriksaan, menentukan urutan tindakan yang aman, dan menetapkan recovery criteria untuk PC-A.
+
+### 1. Prompt yang Digunakan
+```text
+Based on the evidence for IT-01, create a safe investigation and conditional recovery plan.
+
+The plan must respect R05 and R06, protect the user's unsaved work, identify required permissions, and clearly distinguish between restoring PC-A and proving the overall service is recovered.
+```
+
+### 2. Respons AI yang Relevan
+AI menyarankan urutan tindakan:
+1. Minta pengguna menyimpan pekerjaan terlebih dahulu.
+2. Catat baseline PC-A sebelum perubahan, terutama DNS `10.20.0.99`.
+3. Minta Client PIC dan IT berwenang menyetujui perubahan.
+4. Pulihkan DNS PC-A ke DNS resmi `10.20.0.53`.
+5. Uji kembali DNS, intranet, dan webmail bersama pengguna.
+6. Jika gagal, hentikan perubahan dan lakukan investigasi lanjutan sesuai SOP.
+
+AI juga membedakan bahwa pemulihan PC-A hanya membuktikan workstation tersebut kembali berfungsi. Ini berbeda dengan Case 1, yang membutuhkan validasi layanan aplikasi dan fungsi bisnis.
+
+### 3. Verifikasi Klaim Penting
+* **Klaim yang Diverifikasi:** DNS PC-A dapat dipulihkan ke DNS resmi setelah memperoleh izin.
+* **Bukti Verifikasi:** R05, R07, N01, dan N03.
+* **Keputusan:** **Diterima**
+* **Alasan:** DNS `10.20.0.53` merupakan DNS internal resmi, sedangkan perubahan konfigurasi harus dilakukan oleh pihak berwenang setelah baseline dan izin tersedia.
+
+
+# Evaluasi Klaim AI
+
+## Sesi 3: Pemeriksaan Akhir Jawaban
+
+* **Nama Alat AI:** ChatGPT
+* **Bagian yang Dibantu:** Memeriksa kelengkapan, konsistensi, dan batas kesimpulan jawaban sebelum dikumpulkan.
+
+### 1. Prompt yang Digunakan
+```text
+Please help me review my completed answer against the simulation rules and evidence.
+
+[Hasil paste draft jawaban sebagaimana mestinya]
+
+Check only for major issues:
+- unsupported conclusions
+- missing required parts
+- incorrect priority or authorization
+- evidence being overstated
+- unnecessary repetition
+
+Do not focus on small wording or formatting adjustments.
+```
+
+### 2. Respons AI yang Relevan
+AI menyimpulkan bahwa jawaban sudah mencakup komponen utama yang diminta dan analisis utamanya konsisten dengan pedoman.
+
+Poin penting yang diperiksa:
+1. APP-01 dan APP-02 diperlakukan sebagai laporan terkait dan ditautkan ke incident induk.
+2. P1 didasarkan pada dampak fungsi bisnis utama dan tidak adanya workaround, bukan semata-mata jumlah pengguna.
+3. A01 tidak diperlakukan sebagai bukti root cause.
+4. A03 dan A06 digunakan untuk mendukung indikasi connection-pool exhaustion tanpa menyatakan root cause final.
+5. `/healthz`, ping gateway, dan TCP 443 tidak dianggap sebagai bukti penuh bahwa layanan bisnis telah pulih.
+6. Case 2 memprioritaskan keselamatan pekerjaan pengguna dan otorisasi sebelum perubahan DNS.
+7. Keempat klaim AI dievaluasi berdasarkan bukti yang relevan.
+8. Recovery criteria dibedakan antara pemulihan workstation dan pemulihan fungsi bisnis portal.
+9. Tidak ada perubahan server, aplikasi, router, atau konfigurasi jaringan yang dilakukan tanpa otorisasi.
+
+### 3. Keputusan Akhir
+**Diterima.**
+
+Jawaban dianggap cukup lengkap dan batas kesimpulannya sesuai dengan bukti yang tersedia. AI digunakan sebagai alat bantu pemeriksaan dan penyusunan, sedangkan keputusan akhir tetap diperiksa berdasarkan pedoman simulasi dan evidence.
+
+## Sesi 4: Peringkasan Jawaban
+
+* **Nama Alat AI:** ChatGPT
+* **Bagian yang Dibantu:** Memangkas jawaban yang repetitif agar tetap memenuhi kebutuhan tugas tanpa menghilangkan analisis, bukti, atau kesimpulan penting.
+
+### 1. Prompt yang Digunakan
+```text
+[Hasil paste draft jawaban sebagaimana mestinya]
+
+Review my completed answer and help me find which parts can be made more concise, following the given rules:
+- Sasaran jawaban sekitar 900–1.300 kata, tidak termasuk transkrip AI. Ini panduan keringkasan, bukan syarat diskualifikasi.
+```
+
+### 2. Respons AI yang Relevan
+AI menyarankan untuk:
+1. Menghapus pengulangan informasi yang sudah tercantum dalam tabel bukti.
+2. Memadatkan ringkasan insiden tanpa menghilangkan waktu, dampak, dan indikasi teknis utama.
+3. Mempertahankan tabel bukti A01–A06 dan tabel evaluasi AI karena keduanya penting untuk menunjukkan dasar analisis.
+4. Memadatkan hipotesis Case 2 dan draft komunikasi.
+5. Menghapus penjelasan yang tidak menambah informasi baru.
+6. Mempertahankan batas kesimpulan, otorisasi perubahan, dan recovery criteria.
+
+### 3. Keputusan Akhir
+**Diterima.**
+
+Jawaban dipersingkat dengan menghapus pengulangan, tetapi bukti, alasan, batas kesimpulan, dan bagian wajib tugas tetap dipertahankan sehingga sesuai dengan sasaran rekomendasi (900-1300).
+
+## Sesi 5: Pembuatan `AI-CHAT.md`
+
+* **Nama Alat AI:** ChatGPT
+* **Bagian yang Dibantu:** Menyusun dokumentasi penggunaan AI dalam format `AI-CHAT.md` berdasarkan sesi-sesi AI yang relevan dan hanya mempertahankan interaksi yang penting.
+
+### 1. Prompt yang Digunakan
+```text
+Based on the important AI interactions from this study case, guide me to creating an AI-CHAT.md file documenting the AI usage.
+
+Only include important sessions that materially contributed to the analysis, reasoning, evidence evaluation, structure, or final answer. Small wording adjustments are excluded.
+
+For each session, use this format:
+- Session title
+- Nama Alat AI
+- Bagian yang Dibantu
+- Prompt yang Digunakan
+- Respons AI yang Relevan
+- Verifikasi Klaim Penting, if applicable
+
+Keep the documentation concise and focused on how AI was used and how its output was verified against the simulation rules and available evidence.
+```
+
+### 2. Respons AI yang Relevan
+AI menyusun `ai-chat.md` berdasarkan sesi-sesi yang memiliki kontribusi substantif, yaitu:
+1. Ringkasan pedoman simulasi.
+2. Analisis APP-01 dan APP-02.
+3. Penyusunan triage dan incident report.
+4. Analisis IT-01 dan bukti N01–N05.
+5. Penyusunan rencana investigasi dan pemulihan Case 2.
+6. Evaluasi empat klaim AI.
+7. Pemeriksaan akhir jawaban.
+8. Peringkasan jawaban tanpa menghilangkan informasi penting.
+
+### 3. Verifikasi
+Isi `ai-chat.md` diperiksa agar hanya mencatat penggunaan AI yang benar-benar membantu proses analisis dan penyusunan jawaban. Penyesuaian kecil seperti perubahan kata, format, atau penghapusan kalimat repetitif tidak dimasukkan sebagai sesi terpisah.
