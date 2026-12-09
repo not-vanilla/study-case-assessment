@@ -52,7 +52,11 @@ Things I noticed:
 - It appears the higher priority should be ticket 1 (APP01), because the immediate impact hits more people in comparison to ticket 2 (APP02).
 - However, I believe the underlying problem are probably the same between the two tickets, although this remains unconfirmed.
 
-[Analisis awal pengguna]
+Checking the evidence shows:
+- A shown in Evidence 1 to 3 (A01-A03), v2.4 was successfully released at 08:58. Evidence logs showed that a request worked successfully on 08:59 before eventually starting to fail on 09:01, showing 503 and ms=3000, which is likely a timeout. V2.4 is not confirmed yet to be the culprit.
+- Going back to R01 from earlier, it stated that /healthz only checks if a process is alive, not the database or business transactions, so Evidence 4 (A04) did not confirm if the database is alive.
+- Evidence 5 (A05) shows that the error occured on two different locations, the Office and Remote, which means the problem seemed to be application sided because a device issue wouldn't have shown the same error across different places. It also proves from earlier that Ticket 2 (APP02) is suffering the same problem as Ticket 1 (APP01).
+- And lastly, Evidence 6 (A06) shows that the problem is most likely caused by the fact that the application had reached its max connection capacity.
 
 From my finding, I want you to double check if I made any major mistake, gaps, or false assumptions. Thank you.
 ```
